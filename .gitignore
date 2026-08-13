@@ -1,0 +1,83 @@
+# =========================
+# FRONTEND / NODE / NEXT.JS
+# =========================
+
+node_modules/
+
+.next/
+out/
+
+dist/
+build/
+
+# TypeScript
+*.tsbuildinfo
+
+
+# =========================
+# PYTHON
+# =========================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Python testing / cache
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+
+# =========================
+# ENVIRONMENT & SECRETS
+# =========================
+
+.env
+.env.local
+.env.*.local
+
+
+# =========================
+# LOGS
+# =========================
+
+*.log
+
+
+# =========================
+# DATABASE / DJANGO
+# =========================
+
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+local_settings.py
+
+
+# =========================
+# IDE / EDITOR
+# =========================
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+
+# =========================
+# OS
+# =========================
+
+.DS_Store
+Thumbs.db
+

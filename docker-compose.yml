@@ -1,0 +1,76 @@
+# AMBR — local / staging stack.
+#
+# The backend runs as a modular monolith (AMBR_STORAGE_MODE=memory by default).
+# The datastores below are the external adapter targets AMBR is *ready* for
+# (Postgres / Neo4j / Redis / vector DB); flip AMBR_STORAGE_MODE=external and bind
+# them in bootstrap to promote from the in-memory reference implementation — no
+# service code changes. See docs/DEPLOYMENT.md.
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      AMBR_ENV: ${AMBR_ENV:-development}
+      AMBR_JWT_SECRET: ${AMBR_JWT_SECRET:-change-me-in-production}
+      AMBR_STORAGE_MODE: ${AMBR_STORAGE_MODE:-memory}
+      AMBR_EVENT_BUS_MODE: ${AMBR_EVENT_BUS_MODE:-memory}
+      AMBR_LOG_JSON: "true"
+      # Bindings for external mode (unused while storage_mode=memory):
+      AMBR_POSTGRES_DSN: postgresql://ambr:ambr@postgres:5432/ambr
+      AMBR_REDIS_URL: redis://redis:6379/0
+      AMBR_NEO4J_URI: bolt://neo4j:7687
+      AMBR_TEMPORAL_HOST: temporal:7233
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/healthz').status==200 else 1)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      AMBR_API_URL: http://backend:8000
+      NEXT_PUBLIC_AMBR_USE_MOCKS: ${NEXT_PUBLIC_AMBR_USE_MOCKS:-false}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ambr
+      POSTGRES_PASSWORD: ambr
+      POSTGRES_DB: ambr
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/ambr-password
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4jdata:/data
+
+volumes:
+  pgdata:
+  neo4jdata:
