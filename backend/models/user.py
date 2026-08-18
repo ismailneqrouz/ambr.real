@@ -34,3 +34,7 @@ class User(Entity):
     # Hashed credential material only — never a plaintext password. Auth is
     # verified in the security layer; the model just stores the hash.
     password_hash: Optional[str] = None
+    # 2-step verification (TOTP). `totp_secret` is provisioned at setup; 2FA is
+    # only enforced once `totp_enabled` is True (verified with a first code).
+    totp_secret: Optional[str] = None
+    totp_enabled: bool = False

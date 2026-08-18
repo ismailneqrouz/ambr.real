@@ -20,6 +20,34 @@ class LoginResponse(BaseModel):
     tenant_id: str
 
 
+class LoginResult(BaseModel):
+    """Login outcome: either an access token, or a 2FA challenge to complete."""
+    access_token: Optional[str] = None
+    token_type: str = "bearer"
+    user_id: Optional[str] = None
+    tenant_id: Optional[str] = None
+    mfa_required: bool = False
+    mfa_token: Optional[str] = None
+
+
+class TotpSetupResponse(BaseModel):
+    secret: str
+    otpauth_uri: str
+
+
+class TotpCodeRequest(BaseModel):
+    code: str = Field(min_length=6, max_length=8)
+
+
+class TotpLoginRequest(BaseModel):
+    mfa_token: str
+    code: str = Field(min_length=6, max_length=8)
+
+
+class TotpStatus(BaseModel):
+    enabled: bool
+
+
 class ProvisionTenantRequest(BaseModel):
     name: str
     slug: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{1,62}$")

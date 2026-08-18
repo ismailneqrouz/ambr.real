@@ -199,6 +199,11 @@ class IdentityService:
             raise NotFoundError(f"user {user_id} not found")
         return user
 
+    def save_user(self, ctx: RequestContext, user: User) -> User:
+        """Persist changes to an existing user (scope-checked by the repository)."""
+        self._users.save(user, ctx)
+        return user
+
     def find_user_by_email(self, email: str, tenant_id: str) -> Optional[User]:
         return self._users.find_by_email(email, tenant_id)
 

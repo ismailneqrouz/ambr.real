@@ -37,6 +37,28 @@ class AuthNamespace:
     def context_from_token(self, request_id: str, token: str) -> RequestContext:
         return self._s.build_context_from_token(request_id, token)
 
+    # --- credentials / tokens / 2-step verification (TOTP) -------------------
+    def verify_credentials(self, *, tenant_id: str, email: str, password: str):
+        return self._s.verify_credentials(tenant_id=tenant_id, email=email, password=password)
+
+    def issue_access_token(self, user, tenant_id: str) -> str:
+        return self._s.issue_access_token(user, tenant_id)
+
+    def issue_mfa_challenge(self, user, tenant_id: str) -> str:
+        return self._s.issue_mfa_challenge(user, tenant_id)
+
+    def complete_mfa_login(self, mfa_token: str, code: str):
+        return self._s.complete_mfa_login(mfa_token, code)
+
+    def setup_totp(self, ctx: RequestContext, user_id: str):
+        return self._s.setup_totp(ctx, user_id)
+
+    def enable_totp(self, ctx: RequestContext, user_id: str, code: str) -> bool:
+        return self._s.enable_totp(ctx, user_id, code)
+
+    def disable_totp(self, ctx: RequestContext, user_id: str, code: str) -> bool:
+        return self._s.disable_totp(ctx, user_id, code)
+
 
 class PermissionsNamespace:
     def __init__(self, service: PermissionService) -> None:
